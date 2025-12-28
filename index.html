@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bharat E-Voting System Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="body">
+
+    <div id="toast-box"></div>
+
+    <div class="background-mesh">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+    </div>
+
+    <div class="main-wrapper">
+        
+        <div class="top-bar glass">
+            <div class="lang-switch">
+                <button class="lang-btn active" onclick="setLanguage('en')">English</button>
+                <button class="lang-btn" onclick="setLanguage('hi')">हिंदी</button>
+            </div>
+            <button class="access-btn" onclick="toggleContrast()">
+                <i class="fas fa-adjust"></i> <span data-i18n="contrast">Contrast</span>
+            </button>
+        </div>
+
+        <header>
+            <div class="header-content fade-in">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" width="40">
+                </div>
+                <div>
+                    <h1 data-i18n="title">Bharat E-Voting</h1>
+                    <p data-i18n="subtitle">Election Commission of India</p>
+                </div>
+            </div>
+
+            <div class="progress-container fade-in">
+                <div class="step active" id="step-1">
+                    <div class="step-circle">1</div>
+                    <span data-i18n="step_id">Identify</span>
+                </div>
+                <div class="line"></div>
+                <div class="step" id="step-2">
+                    <div class="step-circle">2</div>
+                    <span data-i18n="step_vote">Vote</span>
+                </div>
+                <div class="line"></div>
+                <div class="step" id="step-3">
+                    <div class="step-circle">3</div>
+                    <span data-i18n="step_verify">Verify</span>
+                </div>
+            </div>
+            
+            <div class="queue-status glass fade-in">
+                <span class="pulse-dot"></span> 
+                <span data-i18n="queue_msg">Live Queue:</span> 
+                <strong id="queue-count">142</strong> 
+                <span data-i18n="voters_waiting">Waiting</span>
+            </div>
+        </header>
+
+        <div id="registration-form" class="card glass fade-in">
+            <div class="card-header">
+                <h2><i class="fas fa-user-shield"></i> <span data-i18n="auth_header">Voter Authentication</span></h2>
+            </div>
+            <div class="card-body">
+                <p class="instruction">Secure Identity Verification Portal</p>
+                
+                <div class="input-group">
+                    <label data-i18n="label_epic">Voter ID Number</label>
+                    <input type="text" id="voter-id" placeholder="EX: ABC1234567" autocomplete="off" onkeyup="this.value = this.value.toUpperCase();">
+                    <i class="fas fa-id-card input-icon"></i>
+                </div>
+                <div class="input-group">
+                    <label data-i18n="label_aadhaar">Aadhaar Number</label>
+                    <input type="number" id="aadhaar" placeholder="12 Digit Number" autocomplete="off">
+                    <i class="fas fa-fingerprint input-icon"></i>
+                </div>
+
+                <div id="otp-section" class="hidden fade-in">
+                    <div class="alert-box">
+                        <i class="fas fa-mobile-alt"></i> <span data-i18n="otp_msg">OTP sent to linked mobile. (Demo: 1234)</span>
+                    </div>
+                    <div class="input-group">
+                        <label>One Time Password (OTP)</label>
+                        <input type="number" id="otp-input" placeholder="Enter 4-digit OTP">
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <button class="btn-primary" id="verify-btn" onclick="initiateVerification()">
+                        <span data-i18n="btn_verify">Send OTP</span> <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button class="btn-success hidden" id="login-btn" onclick="validateLogin()">
+                        <span data-i18n="btn_login">Unlock EVM</span> <i class="fas fa-unlock"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="voting-panel" class="hidden fade-in">
+            
+            <div class="booth-status-bar glass">
+                <div class="status-indicator">
+                    <div class="status-lamp ready" id="cu-lamp"></div>
+                    <span id="cu-text">READY</span>
+                </div>
+                <div class="battery-indicator">
+                    <i class="fas fa-battery-full"></i> 100%
+                </div>
+            </div>
+
+            <div class="voting-grid">
+                
+                <div class="ballot-unit">
+                    <div class="evm-header">
+                        <span><i class="fas fa-box"></i> BALLOT UNIT</span>
+                        <div class="power-light"></div>
+                    </div>
+                    
+                    <form id="ballot-form">
+                        <div class="candidate-row">
+                            <span class="serial">01</span>
+                            <div class="symbol">🪷</div>
+                            <div class="party-info">
+                                <h3 data-i18n="party_1">National Progress Party</h3>
+                            </div>
+                            <button type="button" class="vote-btn" onclick="castVote(this, 'National Progress', '🪷')">
+                                <div class="blue-btn-3d"></div> <div class="led-indicator"></div>
+                            </button>
+                        </div>
+
+                        <div class="candidate-row">
+                            <span class="serial">02</span>
+                            <div class="symbol">✋</div>
+                            <div class="party-info">
+                                <h3 data-i18n="party_2">United People's Front</h3>
+                            </div>
+                            <button type="button" class="vote-btn" onclick="castVote(this, 'United Front', '✋')">
+                                <div class="blue-btn-3d"></div>
+                                <div class="led-indicator"></div>
+                            </button>
+                        </div>
+
+                        <div class="candidate-row">
+                            <span class="serial">03</span>
+                            <div class="symbol">🐘</div>
+                            <div class="party-info">
+                                <h3 data-i18n="party_3">Future India Alliance</h3>
+                            </div>
+                            <button type="button" class="vote-btn" onclick="castVote(this, 'Future Alliance', '🐘')">
+                                <div class="blue-btn-3d"></div>
+                                <div class="led-indicator"></div>
+                            </button>
+                        </div>
+
+                        <div class="candidate-row nota-row">
+                            <span class="serial">04</span>
+                            <div class="symbol">🚫</div>
+                            <div class="party-info">
+                                <h3>NOTA</h3>
+                                <small data-i18n="nota_desc">None of the Above</small>
+                            </div>
+                            <button type="button" class="vote-btn" onclick="castVote(this, 'NOTA', '🚫')">
+                                <div class="blue-btn-3d"></div>
+                                <div class="led-indicator"></div>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="vvpat-unit">
+                    <div class="vvpat-top">
+                        <span>VVPAT</span>
+                        <div class="printer-light"></div>
+                    </div>
+                    <div class="glass-window">
+                        <div id="paper-slip" class="paper-slip hidden">
+                            <span id="vvpat-symbol"></span>
+                            <strong id="vvpat-name"></strong>
+                            <small>ELECTION COMMISSION OF INDIA</small>
+                        </div>
+                    </div>
+                    <div class="vvpat-label">
+                         VERIFIED PAPER AUDIT TRAIL
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="success-msg" class="hidden fade-in">
+            <div class="certificate glass gold-border">
+                <div class="cert-header">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem" width="60">
+                    <h3 data-i18n="ec_title">ELECTION COMMISSION</h3>
+                </div>
+                <div class="cert-body">
+                    <div class="check-animation">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2 data-i18n="vote_recorded">VOTE SUCCESSFUL</h2>
+                    <p data-i18n="cert_text">This digital receipt certifies that</p>
+                    <div class="voter-badge" id="cert-voter-id">ID: XYZ</div>
+                    <p data-i18n="cert_success">has successfully exercised their right to vote.</p>
+                    <div class="timestamp" id="vote-time"></div>
+                </div>
+                <button class="btn-outline" onclick="location.reload()">Return to Home</button>
+            </div>
+        </div>
+
+        <div class="admin-footer">
+            <button id="admin-toggle-btn" onclick="toggleAdminPanel()">
+                <i class="fas fa-id-badge"></i> Presiding Officer Login
+            </button>
+        </div>
+
+        <div id="admin-overlay" class="hidden">
+            <div class="admin-box glass fade-in">
+                <div class="admin-header">
+                    <h3><i class="fas fa-poll"></i> Presiding Officer Panel</h3>
+                    <button class="close-btn" onclick="toggleAdminPanel()">&times;</button>
+                </div>
+
+                <div id="admin-login">
+                    <input type="password" id="admin-password" placeholder="ENTER PIN" maxlength="12">
+                    <button class="btn-primary" onclick="checkAdminPassword()">UNLOCK DASHBOARD</button>
+                </div>
+
+                <div id="admin-dashboard" class="hidden">
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <small><i class="fas fa-users"></i> Total Polled</small>
+                            <h2 id="total-votes-display">0</h2>
+                        </div>
+                        <div class="stat-box highlight">
+                            <small><i class="fas fa-crown"></i> Trend Leader</small>
+                            <h2 id="leading-candidate">---</h2>
+                        </div>
+                    </div>
+
+                    <div id="results-chart" class="chart-container"></div>
+                    
+                    <div class="admin-actions">
+                        <button class="btn-danger" onclick="resetElection()"><i class="fas fa-trash-alt"></i> Clear All Data</button>
+                        <button class="btn-outline" onclick="location.reload()">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
